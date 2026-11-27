@@ -1,5 +1,5 @@
 // ============================================================================
-// Túsіn — frontend application state (Alpine.js)
+// Túsin — frontend application state (Alpine.js)
 // ============================================================================
 
 const T = {
@@ -42,23 +42,41 @@ const T = {
     kpiScoreTitle: "Текущий средний балл региона",
     kpiBelowTitle: "Доля учеников ниже базового уровня (< Level 2)",
     kpiCriticalTitle: "Критическое чтение (Level 5–6)",
-    kpiActiveTitle: "Активные школы / ученики (Live + Pilot)",
-    forecastLabel: "Прогноз с Túsіn (6 мес.)",
+    kpiActiveTitle: "Школы / ученики (пилотный сценарий)",
+    forecastLabel: "Моделируемый прогноз (6 мес.)",
     schoolsLabel: "школ",
     studentsLabel: "учеников",
     filterAll: "Все школы (KZ + RU)",
     filterKk: "Қазақ тілді мектептер",
     filterRu: "Русскоязычные школы",
     chartLevelTitle: "Распределение по уровням PISA",
-    chartLevelSubtitle: "Казахстан (базовый 2025) vs Школы на платформе Túsіn",
+    chartLevelSubtitle: "Казахстан (базовый 2025) vs Школы на платформе Túsin",
     chartSkillTitle: "Разбор пробелов по навыкам",
     chartSkillSubtitle: "Поиск информации · Интеграция и интерпретация · Оценка достоверности",
     baselineLegend: "Казахстан · Базовый PISA 2025",
-    tusinLegend: "Школы на платформе Túsіn",
-    liveBadge: "обновляется в реальном времени",
+    tusinLegend: "Школы на платформе Túsin",
+    liveBadge: "демо-модель, не реальные данные",
     errorGeneric: "Произошла ошибка. Попробуйте ещё раз.",
     modeBadgeMock: "офлайн-режим (демо)",
     modeBadgeLive: "LLM подключен",
+    demoBanner: "Графики ниже — демо-модель на основе открытых данных PISA, а не результаты реальных школ. Реальная активность этого сервера показана в карточке слева.",
+    realTitle: "Реальная активность (этот сервер)",
+    realAnalyses: "Разобрано текстов",
+    realGrades: "Проверено ответов",
+    realFallbacks: "Ответов офлайн-движком",
+    realAvg: "Средний PISA-уровень ответов",
+    realLevels: "Фактическое распределение уровней ответов",
+    realEmpty: "Пока нет данных — разберите текст и проверьте ответ во вкладке «Студент».",
+    offlineBadge: "Нет сети — работает офлайн",
+    onlineBadge: "Онлайн",
+    srcLlm: "Проверено ИИ",
+    srcOffline: "Офлайн-движок (рубрика)",
+    srcFallback: "ИИ недоступен — ответил офлайн-движок",
+    offlineNeedNet: "Нет соединения. Без сети можно работать только с тремя готовыми кейсами.",
+    timeoutErr: "Сервер отвечает слишком долго. Проверьте соединение.",
+    typeRetrieval: "Поиск информации",
+    typeInference: "Интерпретация",
+    typeCritical: "Критическая оценка",
   },
   kk: {
     brandSubtitle: "PISA оқу сауаттылығы жүйесі · ҚР",
@@ -99,23 +117,41 @@ const T = {
     kpiScoreTitle: "Аймақтың қазіргі орташа балы",
     kpiBelowTitle: "Базалық деңгейден төмен оқушылар үлесі (< 2-деңгей)",
     kpiCriticalTitle: "Сыни оқу (5–6 деңгей)",
-    kpiActiveTitle: "Белсенді мектептер / оқушылар (Live + Pilot)",
-    forecastLabel: "Túsіn болжамы (6 ай)",
+    kpiActiveTitle: "Мектептер / оқушылар (пилоттық сценарий)",
+    forecastLabel: "Модельдік болжам (6 ай)",
     schoolsLabel: "мектеп",
     studentsLabel: "оқушы",
     filterAll: "Барлық мектептер (ҚАЗ + ОРЫС)",
     filterKk: "Қазақ тілді мектептер",
     filterRu: "Орыс тілді мектептер",
     chartLevelTitle: "PISA деңгейлері бойынша бөлу",
-    chartLevelSubtitle: "Қазақстан (2025 база) vs Túsіn платформасындағы мектептер",
+    chartLevelSubtitle: "Қазақстан (2025 база) vs Túsin платформасындағы мектептер",
     chartSkillTitle: "Дағдылар бойынша олқылықтар",
     chartSkillSubtitle: "Ақпаратты табу · Интеграция мен түсіндіру · Дереккөзді бағалау",
     baselineLegend: "Қазақстан · PISA 2025 базасы",
-    tusinLegend: "Túsіn платформасындағы мектептер",
-    liveBadge: "нақты уақытта жаңарады",
+    tusinLegend: "Túsin платформасындағы мектептер",
+    liveBadge: "демо-модель, нақты дерек емес",
     errorGeneric: "Қате орын алды. Қайталап көріңіз.",
     modeBadgeMock: "офлайн режим (демо)",
     modeBadgeLive: "LLM қосылған",
+    demoBanner: "Төмендегі графиктер — ашық PISA деректеріне негізделген демо-модель, нақты мектептердің нәтижесі емес. Осы сервердің нақты белсенділігі сол жақтағы картада көрсетілген.",
+    realTitle: "Нақты белсенділік (осы сервер)",
+    realAnalyses: "Талданған мәтін",
+    realGrades: "Тексерілген жауап",
+    realFallbacks: "Офлайн-қозғалтқыш жауабы",
+    realAvg: "Жауаптардың орташа PISA деңгейі",
+    realLevels: "Жауап деңгейлерінің нақты бөлінуі",
+    realEmpty: "Әзірге дерек жоқ — «Оқушы» бетінде мәтінді талдап, жауапты тексеріңіз.",
+    offlineBadge: "Желі жоқ — офлайн жұмыс істейді",
+    onlineBadge: "Онлайн",
+    srcLlm: "ЖИ тексерді",
+    srcOffline: "Офлайн-қозғалтқыш (рубрика)",
+    srcFallback: "ЖИ қолжетімсіз — офлайн-қозғалтқыш жауап берді",
+    offlineNeedNet: "Байланыс жоқ. Желісіз тек үш дайын кейспен жұмыс істеуге болады.",
+    timeoutErr: "Сервер тым ұзақ жауап береді. Байланысты тексеріңіз.",
+    typeRetrieval: "Ақпаратты табу",
+    typeInference: "Түсіндіру",
+    typeCritical: "Сыни баға беру",
   },
 };
 
@@ -125,21 +161,18 @@ const PRESETS = [
     lang: "ru",
     titleKey: "preset1Title",
     descKey: "preset1Desc",
-    text: `Аральское море, когда-то четвёртое по величине озеро в мире, к 1990-м годам потеряло более 60% своей площади из-за масштабного забора воды для ирригации хлопковых полей в советский период. Последствия экологической катастрофы ощущаются до сих пор: солёные и пыльные бури разносят соль и ядохимикаты на сотни километров, что приводит к росту респираторных заболеваний среди населения Приаралья. Однако за последние два десятилетия ситуация в Северном (Малом) Аральском море заметно улучшилась. Строительство Кокаральской дамбы в 2005 году позволило удерживать воду, поступающую из реки Сырдарьи, и уровень моря в северной части поднялся почти на шесть метров. Это привело к восстановлению рыболовства в городе Аральск, где уловы вновь составляют несколько тысяч тонн в год. Параллельно Казахстан инвестирует в возобновляемую энергетику: к 2029 году планируется довести долю ВИЭ в энергобалансе страны до 15%, а к 2060 году — достичь углеродной нейтральности. Эксперты отмечают, что успех восстановления Малого Арала показывает: при системных инвестициях и международном сотрудничестве даже тяжёлые экологические катастрофы можно частично обратить, хотя Южное Аральское море, по прогнозам, в прежнем виде уже не восстановится.`,
   },
   {
     id: 2,
     lang: "ru",
     titleKey: "preset2Title",
     descKey: "preset2Desc",
-    text: `ШОК! Учёные скрывают правду: обычная вода из-под крана делает казахстанцев больными каждый день! В соцсетях распространяется ролик, где неизвестный «эксперт» утверждает, что водопроводная вода в крупных городах Казахстана содержит «опасные химикаты», которые власти намеренно не раскрывают населению. Автор видео заявляет, что никто из чиновников не решится выпить стакан такой воды перед камерой, а значит, все боятся последствий! Ролик набрал более двух миллионов просмотров за три дня, собрав тысячи панических комментариев. Между тем официальные лаборатории санитарно-эпидемиологической службы регулярно публикуют данные о качестве воды, которые доступны на государственных порталах, однако автор видео эти данные не упоминает и не ссылается ни на одно реальное исследование. Независимые эксперты-химики, опрошенные изданием, подчёркивают: громкие утверждения без ссылок на конкретные лабораторные анализы нельзя считать доказательством, а эмоциональный тон видео — классический приём для привлечения внимания и увеличения просмотров, а не способ донести проверенную информацию.`,
   },
   {
     id: 3,
     lang: "kk",
     titleKey: "preset3Title",
     descKey: "preset3Desc",
-    text: `Қазіргі қоғамда ақпарат ағыны соншалықты көп, адамның назарын ұстап тұру қиынға айналды. Дегенмен, назар — бұл шектеулі ресурс, және оны қалай жұмсайтынымыз біздің ойлау сапамызды анықтайды. Кейбір зерттеушілер мұны «назар экономикасы» деп атайды: компаниялар мен медиа құралдары адамның уақыты мен зейінін иелену үшін бір-бірімен бәсекелеседі. Бұл бәсекелестіктің салдарынан ақпарат көбіне тереңдік пен дәлдіктен гөрі эмоцияны оятуға бейімделген түрде беріледі. Автордың пікірінше, бұл үрдіс оқырманның сыни тұрғыда ойлау қабілетін бірте-бірте әлсіретеді, себебі жылдам әрі қызықты мазмұн баяу әрі терең талдауды ығыстырып шығарады. Сонымен қатар, мәтінде тікелей айтылмаса да, автор білім беру жүйесінің жастарды осындай ақпарат ағынына төзімді етіп тәрбиелеуі керектігін меңзейді — өйткені тек факт жаттау емес, ақпарат көзін сұрақ қою арқылы бағалай білу ғана адамды манипуляциядан қорғай алады.`,
   },
 ];
 
@@ -191,6 +224,91 @@ const ADMIN_DATA = {
 // object Chart.js registered internally), causing blank charts after a re-render.
 const chartInstances = { levelChart: null, skillChart: null };
 
+function normText(t) {
+  return t.split(/\s+/).filter(Boolean).join(" ");
+}
+
+async function postJson(url, body, ctx) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 30000);
+  let res;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: ctrl.signal,
+    });
+  } catch (e) {
+    const err = new Error(ctx.t("offlineNeedNet"));
+    err.network = true;
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(typeof data.detail === "string" ? data.detail : ctx.t("errorGeneric"));
+  }
+  return res.json();
+}
+
+function bankToAnalysis(e) {
+  return {
+    leveled_text: { level1_basic: e.level1, level2_school: e.text, level3_academic: e.level3 },
+    key_terms: e.key_terms,
+    questions: e.questions.map((q) => ({ type: q.type, type_label: q.type_label, question: q.question })),
+    critical_literacy: { verified_claims: e.claims, manipulative_phrases: e.manipulative, objectivity_score: e.objectivity },
+    source_mode: "mock",
+    fallback: false,
+  };
+}
+
+const FEEDBACK = {
+  ru: {
+    low: "Ответ пока слабо связан с текстом. Найдите в тексте конкретные факты и опирайтесь на них.",
+    mid: "Хорошее начало: вы поняли часть текста. Добавьте недостающие детали и подтвердите мысли фактами.",
+    high: "Сильный ответ с опорой на текст. Так выглядит уверенное, внимательное чтение.",
+    empty: "Ответ не предоставлен.",
+    short: "Ответ слишком короткий — напишите хотя бы 1–2 предложения с опорой на текст.",
+  },
+  kk: {
+    low: "Жауап мәтінмен әлсіз байланысқан. Мәтіннен нақты фактілерді тауып, соларға сүйеніңіз.",
+    mid: "Жақсы бастама: мәтіннің бір бөлігін түсіндіңіз. Жетіспейтін деталь қосып, ойыңызды фактімен бекітіңіз.",
+    high: "Мәтінге сүйенген күшті жауап. Зейінді әрі сенімді оқу осындай болады.",
+    empty: "Жауап берілмеді.",
+    short: "Жауап тым қысқа — мәтінге сүйеніп, кемінде 1–2 сөйлем жазыңыз.",
+  },
+};
+
+// Mirrors offline.grade() in offline.py — keep both in sync.
+function gradeWithRubric(rubric, answer, qtype, lang) {
+  const fb = FEEDBACK[lang] || FEEDBACK.ru;
+  const ans = answer.trim();
+  const words = ans ? ans.split(/\s+/).length : 0;
+  if (words < 3) {
+    return { pisa_level: 1, correct_points: [], missed_evidence: rubric.slice(0, 2).map((g) => g.evidence),
+             feedback: ans ? fb.short : fb.empty, source_mode: "mock", fallback: false };
+  }
+  const low = ans.toLowerCase();
+  const covered = rubric.filter((g) => g.keys.some((k) => low.includes(k)));
+  const missed = rubric.filter((g) => !covered.includes(g));
+  const frac = covered.length / rubric.length;
+  let level = 1 + Math.floor(frac * 3 + 0.5);
+  if (frac === 1 && words >= 15) level += 1;
+  if (frac === 1 && words >= 30 && qtype === "critical") level += 1;
+  if (words < 6) level = Math.min(level, 2);
+  level = Math.max(1, Math.min(6, level));
+  return {
+    pisa_level: level,
+    correct_points: covered.map((g) => g.point),
+    missed_evidence: missed.map((g) => g.evidence).slice(0, 3),
+    feedback: level <= 2 ? fb.low : level <= 4 ? fb.mid : fb.high,
+    source_mode: "mock",
+    fallback: false,
+  };
+}
+
 function tusinApp() {
   return {
     uiLang: "ru",
@@ -225,8 +343,44 @@ function tusinApp() {
       return { title: this.t(p.titleKey), desc: this.t(p.descKey) };
     },
 
-    init() {
+    bank: null,
+    mode: "",
+    online: navigator.onLine,
+    srcInfo: "",
+    stats: null,
+
+    async init() {
       this.loadProgress();
+      window.addEventListener("online", () => { this.online = true; this.loadMode(); });
+      window.addEventListener("offline", () => { this.online = false; });
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      }
+      try {
+        const r = await fetch("/static/offline_bank.json");
+        this.bank = (await r.json()).entries;
+      } catch (e) { this.bank = null; }
+      this.loadMode();
+    },
+
+    async loadMode() {
+      try {
+        const r = await fetch("/api/health");
+        this.mode = (await r.json()).mode;
+      } catch (e) { this.mode = ""; }
+    },
+
+    bankEntry(text) {
+      if (!this.bank) return null;
+      const n = normText(text);
+      return this.bank.find((e) => normText(e.text) === n) || null;
+    },
+
+    async loadStats() {
+      try {
+        const r = await fetch("/api/stats");
+        this.stats = await r.json();
+      } catch (e) { this.stats = null; }
     },
 
     loadProgress() {
@@ -245,10 +399,11 @@ function tusinApp() {
 
     choosePreset(id) {
       const p = PRESETS.find((x) => x.id === id);
-      if (!p) return;
+      const entry = this.bank && this.bank.find((e) => e.id === id);
+      if (!p || !entry) return;
       this.activePreset = id;
       this.contentLang = p.lang;
-      this.sourceText = p.text;
+      this.sourceText = entry.text;
       this.analysis = null;
       this.analyzeError = "";
     },
@@ -262,16 +417,16 @@ function tusinApp() {
       this.gradeErrors = { 0: "", 1: "", 2: "" };
       this.studentAnswers = { 0: "", 1: "", 2: "" };
       try {
-        const res = await fetch("/api/analyze", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: this.sourceText, lang: this.contentLang }),
-        });
-        if (!res.ok) {
-          const body = await res.json().catch(() => ({}));
-          throw new Error(body.detail || this.t("errorGeneric"));
+        let data;
+        try {
+          data = await postJson("/api/analyze", { text: this.sourceText, lang: this.contentLang }, this);
+        } catch (e) {
+          if (!e.network) throw e;
+          const entry = this.bankEntry(this.sourceText);
+          if (!entry) throw new Error(this.t("offlineNeedNet"));
+          data = bankToAnalysis(entry);
         }
-        this.analysis = await res.json();
+        this.analysis = data;
         this.activeTab = "adapt";
         this.selectedLevel = 2;
       } catch (e) {
@@ -279,6 +434,12 @@ function tusinApp() {
       } finally {
         this.analyzing = false;
       }
+    },
+
+    sourceLabel(res) {
+      if (!res) return "";
+      if (res.fallback) return this.t("srcFallback");
+      return res.source_mode === "mock" ? this.t("srcOffline") : this.t("srcLlm");
     },
 
     leveledTextFor(level) {
@@ -296,22 +457,23 @@ function tusinApp() {
       this.grading[idx] = true;
       this.gradeErrors[idx] = "";
       try {
-        const res = await fetch("/api/grade", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
+        let data;
+        try {
+          data = await postJson("/api/grade", {
             source_text: this.sourceText,
             question: q.question,
             question_type: q.type,
             student_answer: answer,
             lang: this.contentLang,
-          }),
-        });
-        if (!res.ok) {
-          const body = await res.json().catch(() => ({}));
-          throw new Error(body.detail || this.t("errorGeneric"));
+          }, this);
+        } catch (e) {
+          if (!e.network) throw e;
+          const entry = this.bankEntry(this.sourceText);
+          const bq = entry && entry.questions.find((x) => x.question === q.question);
+          if (!bq) throw new Error(this.t("offlineNeedNet"));
+          data = gradeWithRubric(bq.rubric, answer, q.type, this.contentLang);
         }
-        this.gradeResults[idx] = await res.json();
+        this.gradeResults[idx] = data;
         this.bumpProgress();
       } catch (e) {
         this.gradeErrors[idx] = e.message || this.t("errorGeneric");
@@ -336,8 +498,15 @@ function tusinApp() {
       return ADMIN_DATA[this.adminFilter];
     },
 
-    get liveStudents() {
-      return this.adminData.students + this.progress.completed * 3;
+    get realLevelBars() {
+      if (!this.stats) return [];
+      const total = Object.values(this.stats.levels).reduce((x, y) => x + y, 0) || 1;
+      return Object.entries(this.stats.levels).map(([lvl, n]) => ({ lvl, n, pct: Math.round((n / total) * 100) }));
+    },
+
+    avgLevel(type) {
+      const v = this.stats && this.stats.avg_level_by_type[type];
+      return v == null ? "—" : v.toFixed(1);
     },
 
     skillLabelsForUi() {
@@ -351,7 +520,10 @@ function tusinApp() {
 
     switchView(v) {
       this.view = v;
-      if (v === "admin") this.$nextTick(() => this.renderCharts());
+      if (v === "admin") {
+        this.loadStats();
+        this.$nextTick(() => this.renderCharts());
+      }
     },
 
     setUiLang(l) {
