@@ -1,60 +1,77 @@
-# Túsіn (Түсін) — PISA Reading Literacy Engine
+# Túsin (Түсін) — PISA Reading Literacy Engine
 
-Interactive, PISA-aligned reading comprehension and critical literacy trainer for Kazakhstani schools. Built for the **"Education: Reading & Comprehension" (Кейс 3)** hackathon track.
+Тренажёр читательской грамотности в формате PISA для школ Казахстана — **Кейс 3 «Образование: читать и понимать»** (Órleu Hack 2026). Интерфейс и контент на **казахском и русском**.
 
-Supports **Kazakh (Қазақша)** and **Russian (Русский)** UI and content. Two modes:
+## Проблема и решение
 
-- **Студент / Тренажёр** — a 2-column reading workspace: adaptive text levels + key terms, PISA-style comprehension questions with AI grading (PISA Level 1–6), and a fact-vs-manipulation critical literacy scanner.
-- **Аналитика Б2Г / Школа** — a Ministry/school analytics dashboard with KPI cards, PISA level distribution and skill-gap charts, and a school-language filter.
+Двое из трёх 15-летних казахстанцев не достигают базового уровня PISA по чтению; в сельских школах ещё и слабый интернет. Túsin решает это тремя вещами:
 
-## Tech stack
+1. **Адаптация текста** на 3 уровня сложности + словарь ключевых терминов — слабый читатель получает доступ к тому же содержанию.
+2. **PISA-вопросы трёх типов** (поиск информации → интерпретация → критическая оценка) с мгновенной обратной связью: что понял верно, какие доказательства из текста упущены, уровень 1–6.
+3. **Критическая грамотность**: сканер «факты vs манипуляции» и индекс объективности — навык, которого не хватает в эпоху фейков.
 
-- **Backend:** Python + FastAPI, Pydantic structured schemas, `google-genai` (Gemini) or `openai` SDK for structured JSON output.
-- **Frontend:** Single-page app served by FastAPI — Tailwind CSS (CDN), Alpine.js, Chart.js. No build step.
-- **State:** In-memory on the server (no DB needed); student progress is tracked client-side via `localStorage`.
+### Работает в сельской школе со слабым интернетом
 
-## Setup
+| Слой | Как устроено |
+|---|---|
+| Приложение | PWA: Service Worker кэширует приложение; Tailwind / Alpine / Chart.js лежат локально в `static/vendor/` — **ни одного CDN** |
+| Контент | `static/offline_bank.json` — вручную проверенные тексты, пересказы на 3 уровнях, термины, вопросы и **рубрики оценивания** (RU + KK) |
+| Проверка ответов | Если сети нет, браузер сам оценивает ответы по рубрике (`gradeWithRubric` в `app.js`; та же логика, что `offline.grade` на сервере) |
+| Свои тексты | Нужен сервер с LLM (Gemini / OpenAI). Если ИИ недоступен, сервер отвечает офлайн-движком **и явно сообщает об этом** (`fallback: true`, плашка в интерфейсе) |
+| Нагрузка | Один запрос на текст (не на каждое слово), лимиты размера и частоты запросов |
+
+## Честно о данных
+
+* Вкладка **«Аналитика Б2Г / Школа»** содержит два блока: **реальная активность сервера** (счётчики из `/api/stats`) и **демо-модель** (графики по открытым данным PISA, помечены плашкой). Мы не выдаём симуляцию за результаты пилота.
+* Офлайн-оценка — эвристика по рубрике для заготовленных текстов; для произвольных текстов она заметно грубее ИИ. Это отражено в плашке источника под каждым результатом.
+
+## Технологии
+
+FastAPI · Pydantic (structured output) · `google-genai` (Gemini 2.5 Flash) / `openai` (gpt-4o-mini) · Tailwind + Alpine.js + Chart.js (без сборки) · Service Worker / PWA · pytest.
+
+## Запуск
 
 ```bash
-python3 -m venv .venv
+python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-```
-
-Copy `.env.example` to `.env` and set **one** of the keys (optional):
-
-```bash
-cp .env.example .env
-# GEMINI_API_KEY=...
-# or
-# OPENAI_API_KEY=...
-```
-
-If neither key is set, the app runs in **offline mock mode** — deterministic heuristic responses instead of LLM calls, so the demo never crashes without network/API access.
-
-## Run
-
-```bash
+cp .env.example .env             # опционально: GEMINI_API_KEY или OPENAI_API_KEY
 uvicorn main:app --reload
 ```
 
-Open http://127.0.0.1:8000
+Открыть http://127.0.0.1:8000. Без ключей приложение работает в офлайн-режиме (бейдж в шапке).
 
-## Project structure
+Docker: `docker build -t tusin . && docker run -p 8000:8000 --env-file .env tusin`. Деплой на Render: `render.yaml` уже есть.
+
+## Тесты
+
+```bash
+pip install -r requirements-dev.txt
+pytest -q
+```
+
+Тесты проверяют банк контента (цитаты манипуляций дословно из текста), рубричное оценивание (монотонность, RU и KK), валидацию, лимит запросов, статистику и то, что сбой LLM помечается флагом, а не скрывается.
+
+## Структура
 
 ```
-main.py          FastAPI app and routes (/api/analyze, /api/grade)
-schemas.py       Pydantic request/response models (shared with LLM structured output)
-prompts.py       Prompt templates sent to the LLM
-llm.py           Gemini/OpenAI structured-output wrapper + offline mock fallback
-static/
-  index.html     Single-page app (Tailwind + Alpine + Chart.js)
-  app.js         Alpine component: state, API calls, translations (RU/KK), demo presets, admin dashboard data
-  style.css      Skeleton loading animation, scrollbars
+main.py            FastAPI: маршруты, rate limit, статистика, /sw.js
+schemas.py         Pydantic-модели запросов и ответов (с лимитами длины)
+prompts.py         Промпты для LLM (защита от prompt injection из текста/ответа)
+llm.py             Gemini/OpenAI + явный офлайн-фолбэк
+offline.py         Банк контента и рубричный оцениватель (без сети)
+tools/build_bank.py  Генератор static/offline_bank.json
+static/            index.html, app.js, sw.js, manifest, vendor/ (локальные библиотеки)
+tests/             pytest
 ```
 
 ## API
 
-- `GET /api/health` — `{status, mode}` where `mode` is `gemini` / `openai` / `mock`.
-- `POST /api/analyze` — `{text, lang}` → leveled rewrites (3 levels), key terms, 3 PISA questions, critical-literacy scan with objectivity score.
-- `POST /api/grade` — `{source_text, question, question_type, student_answer, lang}` → PISA level (1–6), what the student got right, missed evidence, feedback.
+- `GET /api/health` — `{status, mode}` (`gemini` / `openai` / `mock`).
+- `GET /api/stats` — реальные счётчики: тексты, ответы, распределение уровней.
+- `POST /api/analyze` — `{text, lang}` → 3 уровня текста, термины, 3 PISA-вопроса, критический анализ.
+- `POST /api/grade` — `{source_text, question, question_type, student_answer, lang}` → уровень 1–6, верные пункты, упущенные доказательства, обратная связь.
+
+## Дальнейшие шаги
+
+Пилот в 2–3 школах с реальной статистикой вместо демо-модели; расширение банка текстов по учебной программе 7–9 классов; кабинет учителя; лёгкая локальная модель для полностью автономной проверки произвольных текстов.
