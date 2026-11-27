@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Túsіn — PISA Reading Literacy Engine</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="/static/style.css" />
+<script src="/static/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js" defer></script>
+</head>
+<body x-data="tusin" x-init="init()" x-cloak :lang="uiLang" class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- ============================== TOP NAV ============================== -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold text-lg">T</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-lg text-slate-900">Túsіn</span>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-200" x-text="t('brandSubtitle')"></span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 bg-slate-100 rounded-xl p-1">
+        <button @click="switchView('student')"
+          :class="view==='student' ? 'bg-white shadow-sm text-indigo-700' : 'text-slate-500 hover:text-slate-700'"
+          class="px-3 py-1.5 rounded-lg text-sm font-medium transition">
+          <span x-text="t('navStudent')"></span>
+        </button>
+        <button @click="switchView('admin')"
+          :class="view==='admin' ? 'bg-white shadow-sm text-indigo-700' : 'text-slate-500 hover:text-slate-700'"
+          class="px-3 py-1.5 rounded-lg text-sm font-medium transition">
+          <span x-text="t('navAdmin')"></span>
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-1 bg-slate-100 rounded-xl p-1">
+        <button @click="setUiLang('ru')" :class="uiLang==='ru' ? 'bg-white shadow-sm text-slate-900' : 'text-slate-500'" class="px-3 py-1.5 rounded-lg text-sm font-semibold transition">RU</button>
+        <button @click="setUiLang('kk')" :class="uiLang==='kk' ? 'bg-white shadow-sm text-slate-900' : 'text-slate-500'" class="px-3 py-1.5 rounded-lg text-sm font-semibold transition">KZ</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6">
+
+    <!-- ============================== VIEW 1: STUDENT ============================== -->
+    <section x-show="view==='student'" class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+
+      <!-- LEFT COLUMN -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div>
+          <h2 class="text-sm font-semibold text-slate-500 mb-2" x-text="t('presetsHeading')"></h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <template x-for="preset in [1,2,3]" :key="preset">
+              <button @click="choosePreset(preset)"
+                :class="activePreset===preset ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-200' : 'border-slate-200 hover:border-indigo-300'"
+                class="text-left p-3 rounded-xl border transition">
+                <div class="text-xs font-bold text-indigo-600 mb-1">0<span x-text="preset"></span></div>
+                <div class="text-sm font-semibold text-slate-800" x-text="presetMeta(preset).title"></div>
+                <div class="text-xs text-slate-500 mt-0.5" x-text="presetMeta(preset).desc"></div>
+              </button>
+            </template>
+          </div>
+        </div>
+
+        <div>
+          <textarea x-model="sourceText" @input="activePreset=null"
+            :placeholder="t('textareaPlaceholder')"
+            class="w-full h-56 resize-none rounded-xl border border-slate-200 p-3 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-400 scroll-thin"></textarea>
+        </div>
+
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-1 bg-slate-100 rounded-lg p-1 text-xs font-semibold">
+            <span class="px-2 text-slate-400" x-text="t('contentLangLabel')"></span>
+            <button @click="contentLang='ru'" :class="contentLang==='ru' ? 'bg-white shadow-sm text-slate-900' : 'text-slate-400'" class="px-2 py-1 rounded-md">RU</button>
+            <button @click="contentLang='kk'" :class="contentLang==='kk' ? 'bg-white shadow-sm text-slate-900' : 'text-slate-400'" class="px-2 py-1 rounded-md">KZ</button>
+          </div>
+
+          <button @click="analyzeText()" :disabled="analyzing || !sourceText.trim()"
+            class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition shadow-sm">
+            <svg x-show="analyzing" class="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+            <span x-text="analyzing ? t('analyzingBtn') : t('analyzeBtn')"></span>
+          </button>
+        </div>
+
+        <p x-show="analyzeError" x-text="analyzeError" class="text-sm text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 min-h-[520px] flex flex-col">
+
+        <!-- Tabs -->
+        <div class="flex items-center gap-1 bg-slate-100 rounded-xl p-1 mb-4 text-sm font-medium">
+          <button @click="activeTab='adapt'" :class="activeTab==='adapt' ? 'bg-white shadow-sm text-indigo-700' : 'text-slate-500'" class="flex-1 px-3 py-2 rounded-lg transition" x-text="t('tabAdapt')"></button>
+          <button @click="activeTab='test'" :class="activeTab==='test' ? 'bg-white shadow-sm text-indigo-700' : 'text-slate-500'" class="flex-1 px-3 py-2 rounded-lg transition" x-text="t('tabTest')"></button>
+          <button @click="activeTab='critical'" :class="activeTab==='critical' ? 'bg-white shadow-sm text-indigo-700' : 'text-slate-500'" class="flex-1 px-3 py-2 rounded-lg transition" x-text="t('tabCritical')"></button>
+        </div>
+
+        <!-- Empty state -->
+        <div x-show="!analyzing && !analysis" class="flex-1 flex items-center justify-center text-center text-slate-400 text-sm px-6">
+          <p x-text="t('analyzeHint')"></p>
+        </div>
+
+        <!-- Skeleton loading -->
+        <div x-show="analyzing" class="space-y-3">
+          <div class="h-4 w-1/3 rounded skeleton"></div>
+          <div class="h-24 w-full rounded-xl skeleton"></div>
+          <div class="h-4 w-1/2 rounded skeleton"></div>
+          <div class="h-16 w-full rounded-xl skeleton"></div>
+          <div class="h-16 w-full rounded-xl skeleton"></div>
+        </div>
+
+        <!-- Content -->
+        <div x-show="!analyzing && analysis" class="flex-1 overflow-y-auto scroll-thin fade-in" style="max-height: 640px;">
+
+          <!-- TAB 1: ADAPT -->
+          <div x-show="activeTab==='adapt'" x-cloak>
+            <div class="flex gap-1 bg-slate-50 border border-slate-200 rounded-xl p-1 mb-3 text-xs font-semibold">
+              <button @click="selectedLevel=1" :class="selectedLevel===1 ? 'bg-indigo-600 text-white' : 'text-slate-500'" class="flex-1 px-2 py-1.5 rounded-lg transition" x-text="t('level1')"></button>
+              <button @click="selectedLevel=2" :class="selectedLevel===2 ? 'bg-indigo-600 text-white' : 'text-slate-500'" class="flex-1 px-2 py-1.5 rounded-lg transition" x-text="t('level2')"></button>
+              <button @click="selectedLevel=3" :class="selectedLevel===3 ? 'bg-indigo-600 text-white' : 'text-slate-500'" class="flex-1 px-2 py-1.5 rounded-lg transition" x-text="t('level3')"></button>
+            </div>
+            <div class="text-sm leading-relaxed text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-4 mb-4" x-text="leveledTextFor(selectedLevel)"></div>
+
+            <h3 class="text-xs font-bold uppercase tracking-wide text-slate-400 mb-2" x-text="t('keyTermsHeading')"></h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" x-show="analysis">
+              <template x-for="(kt, i) in (analysis ? analysis.key_terms : [])" :key="i">
+                <div x-data="{ open: false }" @click="open = !open" class="cursor-pointer border border-indigo-100 bg-indigo-50/60 hover:bg-indigo-50 rounded-xl p-3 transition">
+                  <div class="text-sm font-semibold text-indigo-700" x-text="kt.term"></div>
+                  <div class="text-xs text-slate-600 mt-1" x-show="open" x-text="kt.definition"></div>
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <!-- TAB 2: PISA TEST -->
+          <div x-show="activeTab==='test'" x-cloak class="space-y-4">
+            <template x-for="(q, idx) in (analysis ? analysis.questions : [])" :key="idx">
+              <div class="border border-slate-200 rounded-xl p-4">
+                <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-full mb-2"
+                  :class="q.type==='retrieval' ? 'bg-sky-100 text-sky-700' : (q.type==='inference' ? 'bg-violet-100 text-violet-700' : 'bg-rose-100 text-rose-700')"
+                  x-text="q.type_label"></span>
+                <p class="text-sm font-medium text-slate-800 mb-3" x-text="q.question"></p>
+
+                <textarea x-model="studentAnswers[idx]" :placeholder="t('answerPlaceholder')"
+                  class="w-full h-20 resize-none rounded-lg border border-slate-200 p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"></textarea>
+
+                <div class="flex justify-end mt-2">
+                  <button @click="gradeAnswer(idx)" :disabled="grading[idx] || !studentAnswers[idx] || !studentAnswers[idx].trim()"
+                    class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+                    <svg x-show="grading[idx]" class="animate-spin h-3.5 w-3.5" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                    <span x-text="grading[idx] ? t('gradingBtn') : t('gradeBtn')"></span>
+                  </button>
+                </div>
+
+                <p x-show="gradeErrors[idx]" x-text="gradeErrors[idx]" class="text-xs text-rose-600 mt-2"></p>
+
+                <div x-show="gradeResults[idx]" x-cloak class="mt-3 border-t border-slate-100 pt-3 fade-in">
+                  <template x-if="gradeResults[idx]">
+                    <div class="space-y-2">
+                      <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full border"
+                        :class="levelBadgeClass(gradeResults[idx].pisa_level)">
+                        <span x-text="t('pisaLevelLabel')"></span>
+                        <span x-text="gradeResults[idx].pisa_level"></span> / 6
+                      </span>
+
+                      <div x-show="gradeResults[idx].correct_points.length">
+                        <div class="text-[11px] font-bold text-emerald-600 uppercase mt-2" x-text="t('correctPointsHeading')"></div>
+                        <ul class="text-sm text-slate-700 list-disc list-inside">
+                          <template x-for="(p, pi) in gradeResults[idx].correct_points" :key="pi">
+                            <li x-text="p"></li>
+                          </template>
+                        </ul>
+                      </div>
+
+                      <div x-show="gradeResults[idx].missed_evidence.length">
+                        <div class="text-[11px] font-bold text-amber-600 uppercase mt-2" x-text="t('missedEvidenceHeading')"></div>
+                        <ul class="text-sm text-slate-700 list-disc list-inside">
+                          <template x-for="(m, mi) in gradeResults[idx].missed_evidence" :key="mi">
+                            <li x-text="m"></li>
+                          </template>
+                        </ul>
+                      </div>
+
+                      <div>
+                        <div class="text-[11px] font-bold text-slate-400 uppercase mt-2" x-text="t('feedbackHeading')"></div>
+                        <p class="text-sm text-slate-700" x-text="gradeResults[idx].feedback"></p>
+                      </div>
+                    </div>
+                  </template>
+                </div>
+              </div>
+            </template>
+          </div>
+
+          <!-- TAB 3: CRITICAL LITERACY -->
+          <div x-show="activeTab==='critical'" x-cloak class="space-y-4" x-data="{}">
+            <template x-if="analysis">
+              <div class="space-y-4">
+                <div>
+                  <h3 class="text-xs font-bold uppercase tracking-wide text-emerald-600 mb-2" x-text="t('verifiedClaimsHeading')"></h3>
+                  <ul class="space-y-1.5">
+                    <template x-for="(c, ci) in analysis.critical_literacy.verified_claims" :key="ci">
+                      <li class="flex gap-2 text-sm text-slate-700 bg-emerald-50 border border-emerald-100 rounded-lg px-3 py-2">
+                        <span class="text-emerald-500">✓</span><span x-text="c"></span>
+                      </li>
+                    </template>
+                  </ul>
+                </div>
+
+                <div>
+                  <h3 class="text-xs font-bold uppercase tracking-wide text-rose-600 mb-2" x-text="t('manipulativeHeading')"></h3>
+                  <div x-show="analysis.critical_literacy.manipulative_phrases.length === 0" class="text-sm text-slate-400" x-text="t('noManipulation')"></div>
+                  <ul class="space-y-2">
+                    <template x-for="(m, mi) in analysis.critical_literacy.manipulative_phrases" :key="mi">
+                      <li class="border-l-4 border-rose-400 bg-rose-50 rounded-r-lg px-3 py-2">
+                        <p class="text-sm text-slate-800 italic">"<span x-text="m.phrase"></span>"</p>
+                        <p class="text-xs text-rose-700 mt-1" x-text="m.explanation"></p>
+                      </li>
+                    </template>
+                  </ul>
+                </div>
+
+                <div>
+                  <h3 class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-2" x-text="t('objectivityHeading')"></h3>
+                  <div class="flex items-center gap-3">
+                    <div class="flex-1 h-3 rounded-full bg-slate-100 overflow-hidden">
+                      <div class="h-full rounded-full transition-all" :class="objectivityBarClass(analysis.critical_literacy.objectivity_score)" :style="`width: ${analysis.critical_literacy.objectivity_score}%`"></div>
+                    </div>
+                    <span class="text-sm font-bold text-slate-700" x-text="analysis.critical_literacy.objectivity_score + '%'"></span>
+                  </div>
+                </div>
+              </div>
+            </template>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== VIEW 2: ADMIN ============================== -->
+    <section x-show="view==='admin'" x-cloak class="space-y-6">
+
+      <!-- Filter -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button @click="setAdminFilter('all')" :class="adminFilter==='all' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300'" class="text-xs font-semibold px-3 py-2 rounded-lg border transition" x-text="t('filterAll')"></button>
+        <button @click="setAdminFilter('kk')" :class="adminFilter==='kk' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300'" class="text-xs font-semibold px-3 py-2 rounded-lg border transition" x-text="t('filterKk')"></button>
+        <button @click="setAdminFilter('ru')" :class="adminFilter==='ru' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300'" class="text-xs font-semibold px-3 py-2 rounded-lg border transition" x-text="t('filterRu')"></button>
+      </div>
+
+      <!-- KPI cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+          <div class="text-xs text-slate-500 mb-2" x-text="t('kpiScoreTitle')"></div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-2xl font-bold text-slate-900" x-text="adminData.score"></span>
+            <span class="text-emerald-600 text-sm font-semibold">→ <span x-text="adminData.forecastScore"></span></span>
+          </div>
+          <div class="text-[11px] text-slate-400 mt-1" x-text="t('forecastLabel')"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+          <div class="text-xs text-slate-500 mb-2" x-text="t('kpiBelowTitle')"></div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-2xl font-bold text-slate-900" x-text="adminData.below + '%'"></span>
+            <span class="text-emerald-600 text-sm font-semibold">→ <span x-text="adminData.forecastBelow + '%'"></span></span>
+          </div>
+          <div class="text-[11px] text-slate-400 mt-1" x-text="t('forecastLabel')"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+          <div class="text-xs text-slate-500 mb-2" x-text="t('kpiCriticalTitle')"></div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-2xl font-bold text-slate-900" x-text="adminData.critical + '%'"></span>
+            <span class="text-emerald-600 text-sm font-semibold">→ <span x-text="adminData.forecastCritical + '%'"></span></span>
+          </div>
+          <div class="text-[11px] text-slate-400 mt-1" x-text="t('forecastLabel')"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-indigo-200 shadow-sm p-4 bg-gradient-to-br from-indigo-50 to-white">
+          <div class="text-xs text-slate-500 mb-2 flex items-center gap-1.5">
+            <span x-text="t('kpiActiveTitle')"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          </div>
+          <div class="flex items-baseline gap-1">
+            <span class="text-2xl font-bold text-indigo-700" x-text="adminData.schools"></span>
+            <span class="text-xs text-slate-500" x-text="t('schoolsLabel')"></span>
+          </div>
+          <div class="flex items-baseline gap-1 mt-0.5">
+            <span class="text-lg font-bold text-indigo-600" x-text="liveStudents.toLocaleString('ru-RU')"></span>
+            <span class="text-xs text-slate-500" x-text="t('studentsLabel')"></span>
+          </div>
+          <div class="text-[11px] text-emerald-600 mt-1" x-text="t('liveBadge')"></div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <h3 class="text-sm font-bold text-slate-800" x-text="t('chartLevelTitle')"></h3>
+          <p class="text-xs text-slate-400 mb-3" x-text="t('chartLevelSubtitle')"></p>
+          <div style="height: 280px;"><canvas id="levelChart"></canvas></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <h3 class="text-sm font-bold text-slate-800" x-text="t('chartSkillTitle')"></h3>
+          <p class="text-xs text-slate-400 mb-3" x-text="t('chartSkillSubtitle')"></p>
+          <div style="height: 280px;"><canvas id="skillChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 py-6 text-center text-xs text-slate-400">
+    Túsіn · Hackathon MVP · PISA Reading &amp; Critical Literacy Trainer for Kazakhstan
+  </footer>
+
+</body>
+</html>
