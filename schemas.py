@@ -1,10 +1,10 @@
-"""Pydantic schemas shared by the Túsіn API and the LLM structured-output calls."""
+"""Pydantic schemas shared by the Túsin API and the LLM structured-output calls."""
 from typing import List, Literal
 from pydantic import BaseModel, Field
 
 
 class AnalyzeRequest(BaseModel):
-    text: str
+    text: str = Field(max_length=12000)
     lang: Literal["ru", "kk"] = "ru"
 
 
@@ -46,13 +46,14 @@ class AnalyzeResponse(BaseModel):
     questions: List[PisaQuestion]
     critical_literacy: CriticalLiteracy
     source_mode: Literal["gemini", "openai", "mock"] = "mock"
+    fallback: bool = Field(default=False, description="True if the LLM failed and the offline engine answered instead.")
 
 
 class GradeRequest(BaseModel):
-    source_text: str
-    question: str
+    source_text: str = Field(max_length=12000)
+    question: str = Field(max_length=1000)
     question_type: Literal["retrieval", "inference", "critical"]
-    student_answer: str
+    student_answer: str = Field(max_length=4000)
     lang: Literal["ru", "kk"] = "ru"
 
 
@@ -62,3 +63,4 @@ class GradeResponse(BaseModel):
     missed_evidence: List[str] = Field(description="Specific evidence/quotes from the source text the student missed or should have used.")
     feedback: str = Field(description="Short constructive feedback message, 1-3 sentences, in the text's language.")
     source_mode: Literal["gemini", "openai", "mock"] = "mock"
+    fallback: bool = Field(default=False, description="True if the LLM failed and the offline engine answered instead.")
