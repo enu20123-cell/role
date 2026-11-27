@@ -1,9 +1,10 @@
-"""LLM access layer for Túsіn.
+"""LLM access layer for Túsin.
 
 Reads GEMINI_API_KEY or OPENAI_API_KEY from the environment (via .env).
 If neither is set, falls back to a deterministic mock mode so the demo
 never crashes without network/API access.
 """
+import logging
 import os
 import re
 from typing import Callable, Type, TypeVar
@@ -11,6 +12,7 @@ from typing import Callable, Type, TypeVar
 from dotenv import load_dotenv
 from pydantic import BaseModel
 
+import offline
 from schemas import (
     AnalyzeResponse,
     CriticalLiteracy,
@@ -22,6 +24,8 @@ from schemas import (
 )
 
 load_dotenv()
+
+log = logging.getLogger("tusin.llm")
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
@@ -88,16 +92,20 @@ def _call_openai(prompt: str, schema: Type[T]) -> T:
 
 
 def generate_structured(prompt: str, schema: Type[T], mock_fn: Callable[[], T]) -> T:
-    """Try the configured LLM provider; always fall back to the mock on any error."""
-    try:
-        if MODE == "gemini":
-            result = _call_gemini(prompt, schema)
-        elif MODE == "openai":
-            result = _call_openai(prompt, schema)
-        else:
-            return mock_fn()
-    except Exception:
+    """Try the configured LLM provider; on any error fall back to the offline engine.
+
+    The fallback is never silent: the result carries fallback=True so the UI can say so.
+    """
+    if MODE == "mock":
         return mock_fn()
+    try:
+        result = _call_gemini(prompt, schema) if MODE == "gemini" else _call_openai(prompt, schema)
+    except Exception as exc:  # network, quota, bad JSON, ...
+        log.warning("LLM call failed (%s): %s -- using offline fallback", MODE, exc)
+        result = mock_fn()
+        if hasattr(result, "fallback"):
+            result.fallback = True  # type: ignore[attr-defined]
+        return result
 
     if hasattr(result, "source_mode"):
         result.source_mode = MODE  # type: ignore[attr-defined]
@@ -142,6 +150,9 @@ def _significant_words(text: str):
 
 
 def mock_analyze(text: str, lang: str) -> AnalyzeResponse:
+    entry = offline.find_entry(text)
+    if entry:
+        return AnalyzeResponse(**offline.build_analyze(entry))
     sentences = _split_sentences(text) or [text.strip() or "..."]
     words = _significant_words(text)
 
@@ -181,8 +192,8 @@ def mock_analyze(text: str, lang: str) -> AnalyzeResponse:
         ]
     else:
         questions = [
-            PisaQuestion(type="retrieval", type_label=_RETRIEVAL_LABEL["kk"], question="Мәтінде сипатталған негізгі факт немен оқиға қандай? Мәтіннен нақты дәлел келтіріңіз."),
-            PisaQuestion(type="inference", type_label=_INFERENCE_LABEL["kk"], question="Автордың бұл мәтінді жазудағы мақсаты қандай деп ойлайсыз, тікелей айтылмаған немен астарланған?"),
+            PisaQuestion(type="retrieval", type_label=_RETRIEVAL_LABEL["kk"], question="Мәтінде сипатталған негізгі факт немесе оқиға қандай? Мәтіннен нақты дәлел келтіріңіз."),
+            PisaQuestion(type="inference", type_label=_INFERENCE_LABEL["kk"], question="Автордың бұл мәтінді жазудағы мақсаты қандай деп ойлайсыз, тікелей айтылмаған немесе астарланған?"),
             PisaQuestion(type="critical", type_label=_CRITICAL_LABEL["kk"], question="Мәтіндегі көзқараспен келісесіз бе? Келтірілген дәлелдердің сенімділігін бағалап, қорытындыңызды түсіндіріңіз."),
         ]
 
@@ -236,6 +247,10 @@ def mock_analyze(text: str, lang: str) -> AnalyzeResponse:
 
 
 def mock_grade(source_text: str, question: str, question_type: str, student_answer: str, lang: str) -> GradeResponse:
+    rubric = offline.find_rubric(source_text, question)
+    if rubric:
+        level, correct, missed, feedback = offline.grade(rubric, student_answer, question_type, lang)
+        return GradeResponse(pisa_level=level, correct_points=correct, missed_evidence=missed, feedback=feedback, source_mode="mock")
     answer = student_answer.strip()
     answer_words = {w.lower() for w in _significant_words(answer)}
     source_words = {w.lower() for w in _significant_words(source_text)}
@@ -267,7 +282,7 @@ def mock_grade(source_text: str, question: str, question_type: str, student_answ
         correct_points = [f"«{w}» сөзін атадыңыз — мәтінге сәйкес." for w in correct] or (["Жауап берілді, бірақ мәтіннің нақты деталдарына сүйенбеген."] if answer else ["Жауап берілмеді."])
         missed_evidence = missed or ["Мәтіннен нақты дәйек пен дәлелдерді көбірек қолданыңыз."]
         if level <= 2:
-            feedback = "Жауап тым жалпы немен мәтінмен байланыссыз. Мәтіндегі нақты фактілер мен дәйектерге сүйеніңіз."
+            feedback = "Жауап тым жалпы немесе мәтінмен байланыссыз. Мәтіндегі нақты фактілер мен дәйектерге сүйеніңіз."
         elif level <= 4:
             feedback = "Жақсы жауап, мәтінді ішінара түсіндіңіз, бірақ себеп-салдарды тереңірек түсіндіруге болады."
         else:
