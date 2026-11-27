@@ -3,12 +3,16 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Túsіn — PISA Reading Literacy Engine</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<title>Túsin — PISA Reading Literacy Engine</title>
+<meta name="theme-color" content="#4f46e5" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+<!-- All libraries are vendored locally: the app must work with no CDN access (rural schools). -->
+<script src="/static/vendor/tailwind.js"></script>
+<script src="/static/vendor/chart.umd.min.js"></script>
 <link rel="stylesheet" href="/static/style.css" />
 <script src="/static/app.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js" defer></script>
+<script src="/static/vendor/alpine.min.js" defer></script>
 </head>
 <body x-data="tusin" x-init="init()" x-cloak :lang="uiLang" class="bg-slate-50 text-slate-800 min-h-screen">
 
@@ -19,8 +23,11 @@
         <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold text-lg">T</div>
         <div>
           <div class="flex items-center gap-2">
-            <span class="font-bold text-lg text-slate-900">Túsіn</span>
+            <span class="font-bold text-lg text-slate-900">Túsin</span>
             <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-200" x-text="t('brandSubtitle')"></span>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full border"
+              :class="!online ? 'bg-amber-50 text-amber-700 border-amber-200' : (mode==='mock' || !mode ? 'bg-slate-50 text-slate-600 border-slate-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200')"
+              x-text="!online ? t('offlineBadge') : (mode==='mock' || !mode ? t('modeBadgeMock') : t('modeBadgeLive'))"></span>
           </div>
         </div>
       </div>
@@ -117,6 +124,8 @@
         <!-- Content -->
         <div x-show="!analyzing && analysis" class="flex-1 overflow-y-auto scroll-thin fade-in" style="max-height: 640px;">
 
+          <p class="text-[11px] mb-2" :class="analysis && analysis.fallback ? 'text-amber-600' : 'text-slate-400'" x-text="sourceLabel(analysis)"></p>
+
           <!-- TAB 1: ADAPT -->
           <div x-show="activeTab==='adapt'" x-cloak>
             <div class="flex gap-1 bg-slate-50 border border-slate-200 rounded-xl p-1 mb-3 text-xs font-semibold">
@@ -189,6 +198,7 @@
                       <div>
                         <div class="text-[11px] font-bold text-slate-400 uppercase mt-2" x-text="t('feedbackHeading')"></div>
                         <p class="text-sm text-slate-700" x-text="gradeResults[idx].feedback"></p>
+                        <p class="text-[11px] mt-1" :class="gradeResults[idx].fallback ? 'text-amber-600' : 'text-slate-400'" x-text="sourceLabel(gradeResults[idx])"></p>
                       </div>
                     </div>
                   </template>
@@ -252,7 +262,47 @@
         <button @click="setAdminFilter('ru')" :class="adminFilter==='ru' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300'" class="text-xs font-semibold px-3 py-2 rounded-lg border transition" x-text="t('filterRu')"></button>
       </div>
 
-      <!-- KPI cards -->
+      <!-- Real usage (measured on this server) -->
+      <div class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-5">
+        <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span><span x-text="t('realTitle')"></span>
+        </h3>
+        <template x-if="stats && stats.grades + stats.analyses > 0">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="grid grid-cols-2 gap-3 text-sm">
+              <div class="bg-slate-50 rounded-xl p-3"><div class="text-xs text-slate-500" x-text="t('realAnalyses')"></div><div class="text-xl font-bold" x-text="stats.analyses"></div></div>
+              <div class="bg-slate-50 rounded-xl p-3"><div class="text-xs text-slate-500" x-text="t('realGrades')"></div><div class="text-xl font-bold" x-text="stats.grades"></div></div>
+              <div class="bg-slate-50 rounded-xl p-3"><div class="text-xs text-slate-500" x-text="t('realFallbacks')"></div><div class="text-xl font-bold" x-text="stats.fallbacks"></div></div>
+              <div class="bg-slate-50 rounded-xl p-3">
+                <div class="text-xs text-slate-500" x-text="t('realAvg')"></div>
+                <div class="text-[11px] text-slate-600 mt-1">
+                  <span x-text="t('typeRetrieval') + ': ' + avgLevel('retrieval')"></span> ·
+                  <span x-text="t('typeInference') + ': ' + avgLevel('inference')"></span> ·
+                  <span x-text="t('typeCritical') + ': ' + avgLevel('critical')"></span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-500 mb-2" x-text="t('realLevels')"></div>
+              <div class="flex items-end gap-2 h-24">
+                <template x-for="b in realLevelBars" :key="b.lvl">
+                  <div class="flex-1 flex flex-col items-center justify-end h-full">
+                    <span class="text-[10px] text-slate-500" x-text="b.n"></span>
+                    <div class="w-full bg-indigo-500 rounded-t" :style="`height: ${Math.max(b.pct, 3)}%`"></div>
+                    <span class="text-[11px] font-semibold text-slate-600 mt-1" x-text="b.lvl"></span>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+        </template>
+        <p x-show="!stats || stats.grades + stats.analyses === 0" class="text-sm text-slate-400" x-text="t('realEmpty')"></p>
+      </div>
+
+      <!-- Demo-model notice -->
+      <div class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5" x-text="t('demoBanner')"></div>
+
+      <!-- KPI cards (demo model) -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
           <div class="text-xs text-slate-500 mb-2" x-text="t('kpiScoreTitle')"></div>
@@ -284,14 +334,14 @@
         <div class="bg-white rounded-2xl border border-indigo-200 shadow-sm p-4 bg-gradient-to-br from-indigo-50 to-white">
           <div class="text-xs text-slate-500 mb-2 flex items-center gap-1.5">
             <span x-text="t('kpiActiveTitle')"></span>
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
           </div>
           <div class="flex items-baseline gap-1">
             <span class="text-2xl font-bold text-indigo-700" x-text="adminData.schools"></span>
             <span class="text-xs text-slate-500" x-text="t('schoolsLabel')"></span>
           </div>
           <div class="flex items-baseline gap-1 mt-0.5">
-            <span class="text-lg font-bold text-indigo-600" x-text="liveStudents.toLocaleString('ru-RU')"></span>
+            <span class="text-lg font-bold text-indigo-600" x-text="adminData.students.toLocaleString('ru-RU')"></span>
             <span class="text-xs text-slate-500" x-text="t('studentsLabel')"></span>
           </div>
           <div class="text-[11px] text-emerald-600 mt-1" x-text="t('liveBadge')"></div>
@@ -316,7 +366,7 @@
   </main>
 
   <footer class="max-w-7xl mx-auto px-4 py-6 text-center text-xs text-slate-400">
-    Túsіn · Hackathon MVP · PISA Reading &amp; Critical Literacy Trainer for Kazakhstan
+    Túsin · Hackathon MVP · PISA Reading &amp; Critical Literacy Trainer for Kazakhstan
   </footer>
 
 </body>
